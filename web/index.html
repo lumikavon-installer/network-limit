@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>公网访问管理</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>公网访问管理</h1>
+      <span class="status" id="mode">读取中</span>
+    </header>
+    <nav class="tabs" role="tablist" aria-label="公网访问管理">
+      <button type="button" role="tab" id="overview-tab" aria-controls="overview-panel" aria-selected="true">概览</button>
+      <button type="button" role="tab" id="settings-tab" aria-controls="settings-panel" aria-selected="false" tabindex="-1">检测设置</button>
+      <button type="button" role="tab" id="override-tab" aria-controls="override-panel" aria-selected="false" tabindex="-1">临时放行</button>
+      <button type="button" role="tab" id="logs-tab" aria-controls="logs-panel" aria-selected="false" tabindex="-1" data-level="info">日志</button>
+      <button type="button" role="tab" id="alerts-tab" aria-controls="alerts-panel" aria-selected="false" tabindex="-1" data-level="alert">告警</button>
+    </nav>
+    <p id="feedback" role="status" hidden></p>
+    <section class="status-panel" id="overview-panel" role="tabpanel" aria-labelledby="overview-tab" tabindex="0">
+      <dl>
+        <div><dt>最近探测 IP</dt><dd id="current-ip">—</dd></div>
+        <div><dt>预期公网 IP</dt><dd id="expected-ip">—</dd></div>
+        <div><dt>上次检测</dt><dd id="checked-at">—</dd></div>
+      </dl>
+      <p id="connection-message" role="status" hidden></p>
+      <button id="check-now" type="button">立即检测</button>
+    </section>
+    <section id="settings-panel" role="tabpanel" aria-labelledby="settings-tab" tabindex="0" hidden>
+      <h2>检测设置</h2>
+      <form id="settings">
+        <label for="expected">预期公网 IP</label>
+        <div class="ip-field">
+          <input id="expected" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="45" aria-describedby="expected-help">
+          <button id="fill-current-ip" type="button" aria-describedby="fill-ip-message" disabled>输入当前公网IP</button>
+        </div>
+        <small id="fill-ip-message" role="status">当前公网 IP 暂不可用。</small>
+        <small id="expected-help">留空时只监测公网 IP。</small>
+        <label for="interval">检测间隔（秒）</label>
+        <input id="interval" type="number" min="10" max="86400" value="10" required>
+        <button type="submit" class="primary" id="save-settings">保存设置</button>
+      </form>
+    </section>
+    <section id="override-panel" role="tabpanel" aria-labelledby="override-tab" tabindex="0" hidden>
+      <h2>临时放行</h2>
+      <form id="override">
+        <label for="duration">放行时长（分钟）</label>
+        <input id="duration" type="number" min="1" max="1440" value="5" required>
+        <small>放行期间会继续检测。预期 IP 恢复后，公网保持开放。</small>
+        <button type="submit" class="primary" id="open" disabled>放行公网</button>
+      </form>
+    </section>
+    <section id="logs-panel" role="tabpanel" aria-labelledby="logs-tab" tabindex="0" hidden>
+      <div class="history-header">
+        <div><h2 id="logs-heading">日志</h2><small>最多保留最近 7 天的 1000 条日志</small></div>
+        <button id="info-refresh" type="button">刷新</button>
+      </div>
+      <div class="table-scroll" role="region" aria-labelledby="logs-heading" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">时间</th><th scope="col">级别</th><th scope="col">详情</th></tr></thead>
+          <tbody id="info-events"></tbody>
+        </table>
+      </div>
+      <p class="history-message" id="info-message" role="status" hidden></p>
+      <nav class="history-pagination" aria-label="日志分页">
+        <span id="info-pagination" role="status"></span>
+        <div class="history-page-buttons">
+          <button id="info-previous" type="button" disabled>上一页</button>
+          <button id="info-next" type="button" disabled>下一页</button>
+        </div>
+      </nav>
+    </section>
+    <section id="alerts-panel" role="tabpanel" aria-labelledby="alerts-tab" tabindex="0" hidden>
+      <div class="history-header">
+        <div><h2 id="alerts-heading">告警</h2><small>最多保留最近 7 天的告警</small></div>
+        <button id="alert-refresh" type="button">刷新</button>
+      </div>
+      <div class="table-scroll" role="region" aria-labelledby="alerts-heading" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">时间</th><th scope="col">级别</th><th scope="col">详情</th></tr></thead>
+          <tbody id="alert-events"></tbody>
+        </table>
+      </div>
+      <p class="history-message" id="alert-message" role="status" hidden></p>
+      <nav class="history-pagination" aria-label="告警分页">
+        <span id="alert-pagination" role="status"></span>
+        <div class="history-page-buttons">
+          <button id="alert-previous" type="button" disabled>上一页</button>
+          <button id="alert-next" type="button" disabled>下一页</button>
+        </div>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

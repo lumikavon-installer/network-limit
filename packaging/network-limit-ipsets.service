@@ -1,0 +1,13 @@
+[Unit]
+Description=Initialize network-limit firewall sets
+Before=firewalld.service network-limit.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/network-limit/bin/network-limit init-sets
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_NET_ADMIN
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6
